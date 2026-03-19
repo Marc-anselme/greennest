@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenNest – Beautiful Indoor Plants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== CART OVERLAY + DRAWER ===== -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-head">
+    <h2>🛒 Mon Panier</h2>
+    <button class="cart-close-btn" onclick="closeCart()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <p>Votre panier est vide.<br>Ajoutez des plantes pour commencer !</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-subtotal">
+      <span>Sous-total</span>
+      <span id="cartTotal">$0.00</span>
+    </div>
+    <div id="clientForm" style="margin-bottom:.9rem;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.5rem;">
+        <input id="clientPrenom" type="text" placeholder="Prénom *" class="cart-input">
+        <input id="clientNom" type="text" placeholder="Nom *" class="cart-input">
+      </div>
+      <input id="clientTel" type="tel" placeholder="Téléphone *" class="cart-input" style="width:100%;display:block;margin-bottom:.5rem;">
+      <input id="clientAdresse" type="text" placeholder="Adresse de livraison *" class="cart-input" style="width:100%;display:block;">
+    </div>
+    <button class="cart-checkout-btn" onclick="checkout()">Commander via WhatsApp 🟢</button>
+    <button class="cart-continue-btn" onclick="closeCart()">Continuer mes achats</button>
+  </div>
+</div>
+
+<!-- ===== SEARCH OVERLAY ===== -->
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-overlay-bg" onclick="closeSearch()"></div>
+  <div class="search-box">
+    <div class="search-input-row">
+      <span class="search-main-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+      <input class="search-main-input" type="text" id="searchMainInput" placeholder="Rechercher une plante…" oninput="handleSearchOverlay(this.value)" onkeydown="if(event.key==='Escape')closeSearch()" autocomplete="off">
+      <button class="search-close-btn" onclick="closeSearch()">✕</button>
+    </div>
+    <div class="search-results-panel" id="searchResultsPanel"></div>
+    <p class="search-hint">Tapez le nom d'une plante ou une catégorie (ex: tropical, succulente…)</p>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <a class="nav-logo" onclick="showPage('home')">
+    <svg viewBox="0 0 36 36" fill="none" style="width:32px;height:32px">
+      <path d="M12 26h12l-1.5 4h-9L12 26z" fill="#2d6a4f"/>
+      <path d="M11 24h14v3H11z" fill="#40916c"/>
+      <line x1="18" y1="24" x2="18" y2="14" stroke="#2d6a4f" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M18 18 C14 16 10 12 11 7 C14 8 17 12 18 18Z" fill="#52b788"/>
+      <path d="M18 15 C22 13 26 9 25 4 C22 5 19 9 18 15Z" fill="#40916c"/>
+      <path d="M18 20 C21 19 24 16 23 12 C21 13 19 16 18 20Z" fill="#74c69d"/>
+    </svg>
+    Green<span>Nest</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Accueil</a></li>
+    <li><a onclick="showPage('shop')" id="nav-shop">Boutique</a></li>
+    <li><a onclick="showPage('care')" id="nav-care">Soin des Plantes</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">À propos</a></li>
+    <li><a onclick="showPage('contact')" id="nav-contact">Contact</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <button class="nav-icon-btn" title="Rechercher" onclick="openSearch()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+    <button class="nav-icon-btn" title="Cart" onclick="openCart()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+    <button class="btn-primary" onclick="showPage('shop')" style="white-space:nowrap">Shop Now</button>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <!-- Mobile search -->
+  <div class="mobile-search">
+    <div class="nav-search-wrap" style="max-width:100%">
+      <span class="nav-search-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input class="nav-search-input" type="text" placeholder="Rechercher une plante…" id="mobileSearchInput" oninput="handleSearch(this.value,'mobile')" onkeydown="searchKeydown(event,'mobile')" autocomplete="off">
+      <button class="nav-search-btn" onclick="triggerSearch('mobile')">OK</button>
+      <div class="search-results" id="mobileSearchResults"></div>
+    </div>
+  </div>
+  <a onclick="showPage('home');toggleMenu()">Accueil</a>
+  <a onclick="showPage('shop');toggleMenu()">Boutique</a>
+  <a onclick="showPage('care');toggleMenu()">Soin des Plantes</a>
+  <a onclick="showPage('about');toggleMenu()">À propos</a>
+  <a onclick="showPage('contact');toggleMenu()">Contact</a>
+</div>
+
+<!-- ========== HOME ========== -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <img class="hero-bg" src="https://images.pexels.com/photos/1400375/pexels-photo-1400375.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="Indoor plants">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <h1>Découvrez de <em>magnifiques</em> plantes d'intérieur pour chaque coin de votre maison</h1>
+      <p>Invitez la nature chez vous. Nous sélectionnons les plus belles plantes, livrées fraîches avec des guides de soins experts.</p>
+      <div class="hero-cta">
+        <button class="btn-primary" style="padding:.75rem 2rem;font-size:1rem;" onclick="showPage('shop')">Acheter →</button>
+        <button class="btn-outline" style="padding:.75rem 2rem;font-size:1rem;color:white;border-color:rgba(255,255,255,.6);" onclick="showPage('care')">Soin des plantes</button>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="why-section">
+    <div class="section-header" style="margin-bottom:3.5rem;"><h2>Pourquoi choisir GreenNest ?</h2><p>Des collections soigneusement sélectionnées aux conseils d'experts — nous rendons l'amour des plantes facile et joyeux.</p></div>
+    <div class="why-layout">
+      <div class="why-col left">
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div><h3>Livraison Rapide & Gratuite</h3><p>Commandez avant 14h pour une expédition le jour même. Livraison gratuite dès 40€.</p></div></div>
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><h3>Garantie Plante Saine</h3><p>Chaque plante quitte notre pépinière en pleine santé. Arrivée insatisfaisante ? On la remplace.</p></div></div>
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg></div><div><h3>Retours Sans Tracas</h3><p>Politique de retour 30 jours sans questions. Votre satisfaction est notre priorité.</p></div></div>
+      </div>
+      <img class="why-center-img" src="https://images.pexels.com/photos/4751978/pexels-photo-4751978.jpeg?auto=compress&cs=tinysrgb&w=400" alt="Plant in pot">
+      <div class="why-col right">
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Support 24/7</h3><p>Nos experts en plantes sont toujours disponibles — chat, email ou téléphone.</p></div></div>
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div><h3>Paiements Sécurisés</h3><p>Toutes les transactions sont chiffrées et entièrement protégées. Achetez en toute confiance.</p></div></div>
+        <div class="why-item"><div class="why-icon"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div><h3>Sélectionné avec Amour</h3><p>Chaque plante est choisie à la main par nos botanistes pour sa qualité et son caractère.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="banner-section">
+    <img class="banner-plant left" src="https://images.pexels.com/photos/2123482/pexels-photo-2123482.jpeg?auto=compress&cs=tinysrgb&w=400" alt="">
+    <div class="banner-center">
+      <h2>Plantes d'intérieur faciles &<br>Plantes prêtes pour le jardin</h2>
+      <p>Explorez notre collection de plantes faciles d'entretien, parfaites pour les maisons, bureaux et cadeaux.</p>
+      <button class="banner-btn" onclick="showPage('shop')">Acheter →</button>
+    </div>
+    <img class="banner-plant right" src="https://images.pexels.com/photos/1400375/pexels-photo-1400375.jpeg?auto=compress&cs=tinysrgb&w=400" alt="">
+  </section>
+
+  <section class="products-section">
+    <div class="section-header"><h2>Nos Plantes Préférées</h2><p>Choisies pour leur beauté, leur facilité d'entretien et la joie qu'elles apportent.</p></div>
+    <div class="products-tabs" id="homeTabs" style="margin-bottom:1.8rem;">
+      <button class="tab-btn active">Toutes</button>
+      <button class="tab-btn">Tropicales</button>
+      <button class="tab-btn">Succulentes</button>
+      <button class="tab-btn">Purificatrices</button>
+      <button class="tab-btn">Pet Friendly</button>
+    </div>
+    <div class="products-grid" id="home-products"></div>
+    <div class="load-more"><button class="btn-outline" onclick="showPage('shop')">Voir Toutes les Plantes</button></div>
+  </section>
+
+  <section class="promo-banner">
+    <div class="promo-left">
+      <div class="promo-tag">Offre Limitée</div>
+      <h2>Printemps Vert —<br>Économisez Gros Cette Saison</h2>
+      <p>Utilisez le code <strong style="color:white;">SPRING35</strong> à la caisse. Valable sur toutes les plantes d'intérieur.</p>
+      <button class="promo-cta-btn" onclick="showPage('shop')">Profiter de la Vente →</button>
+    </div>
+    <div class="promo-center">
+      <div class="promo-percent"><sup>Jusqu'à</sup><br>35%<br><span style="font-size:.4em;font-family:'DM Sans',sans-serif;font-weight:600;letter-spacing:.05em;">DE RÉDUCTION</span></div>
+      <div class="promo-percent-label">Sur toutes les plantes d'intérieur !</div>
+    </div>
+    <div class="promo-plants-right">
+      <img class="promo-plant-img small" src="https://images.pexels.com/photos/1407305/pexels-photo-1407305.jpeg?auto=compress&cs=tinysrgb&w=300" alt="">
+      <img class="promo-plant-img" src="https://images.pexels.com/photos/2123482/pexels-photo-2123482.jpeg?auto=compress&cs=tinysrgb&w=300" alt="">
+    </div>
+  </section>
+
+  <section class="testimonials-section">
+    <div class="section-header"><h2>Nos Clients Heureux Parlent d'Eux-Mêmes</h2><p>De vrais avis de vrais amateurs de plantes — non filtrés et spontanés.</p></div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card"><div class="testi-img-wrap"><img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Sarah"></div><div class="testi-body"><div class="testi-stars">★★★★★</div><p class="testi-text">"Mon Ficus est arrivé parfaitement emballé et absolument florissant. La fiche de soins était si utile. Mon salon est transformé !"</p><div class="testi-name">Sarah M.</div><div class="testi-loc">New York, USA</div></div></div>
+      <div class="testimonial-card"><div class="testi-img-wrap"><img src="https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Emma"></div><div class="testi-body"><div class="testi-stars">★★★★★</div><p class="testi-text">"J'ai commandé 6 fois et chaque plante est arrivée en bonne santé. Le Pothos pousse comme un fou. Je n'achèterai jamais des plantes ailleurs !"</p><div class="testi-name">Emma L.</div><div class="testi-loc">Londres, UK</div></div></div>
+      <div class="testimonial-card"><div class="testi-img-wrap"><img src="https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Marc"></div><div class="testi-body"><div class="testi-stars">★★★★★</div><p class="testi-text">"Le service client a remplacé ma plante endommagée la même semaine, sans questions. Qualité constamment excellente. Je recommande vivement !"</p><div class="testi-name">Marc D.</div><div class="testi-loc">Paris, France</div></div></div>
+    </div>
+  </section>
+
+  <section class="newsletter-section">
+    <img class="newsletter-bg" src="https://images.pexels.com/photos/1005058/pexels-photo-1005058.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="">
+    <div class="newsletter-overlay"></div>
+    <div class="newsletter-content">
+      <h2>Du Vert dans Votre Boîte Mail</h2>
+      <p>Conseils de soins hebdomadaires, offres saisonnières et nouveautés — directement chez vous.</p>
+      <div class="newsletter-form"><input type="email" placeholder="Votre adresse email…"><button class="btn-primary" style="padding:.75rem 1.8rem;" onclick="subscribeNewsletter(this)">S'abonner 🌱</button></div>
+    </div>
+  </section>
+
+  <section class="blog-section">
+    <div class="section-header"><h2>Du Blog GreenVibe</h2><p>Développez vos connaissances avec des conseils d'experts, des guides et de l'inspiration.</p></div>
+    <div class="blog-grid">
+      <div class="blog-card"><img src="https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Blog 1"><div class="blog-info"><div class="blog-tag">Soin des Plantes</div><h3>5 Plantes Faciles pour Débutants</h3><p>Ces beautés résistantes sont parfaites pour tous les niveaux.</p><a href="#" class="read-more" onclick="openBlogArticle(this);return false;">Lire Plus</a></div></div>
+      <div class="blog-card"><img src="https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Blog 2"><div class="blog-info"><div class="blog-tag">Design d'Intérieur</div><h3>Top 8 Plantes pour Pièces Sombres</h3><p>Pas de soleil ? Pas de problème. Ces plantes prospèrent à l'ombre.</p><a href="#" class="read-more" onclick="openBlogArticle(this);return false;">Lire Plus</a></div></div>
+      <div class="blog-card"><img src="https://images.pexels.com/photos/4751978/pexels-photo-4751978.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Blog 3"><div class="blog-info"><div class="blog-tag">Qualité de l'Air</div><h3>Plantes Purificatrices pour Votre Maison</h3><p>Découvrez quelles plantes éliminent les toxines et boostent l'oxygène.</p><a href="#" class="read-more" onclick="openBlogArticle(this);return false;">Lire Plus</a></div></div>
+      <div class="blog-card"><img src="https://images.pexels.com/photos/3571563/pexels-photo-3571563.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Blog 4"><div class="blog-info"><div class="blog-tag">Bureau</div><h3>Meilleures Plantes de Bureau pour Votre Desk</h3><p>Transformez votre espace avec des plantes stimulantes.</p><a href="#" class="read-more" onclick="openBlogArticle(this);return false;">Lire Plus</a></div></div>
+    </div>
+    <div class="load-more" style="margin-top:2.5rem"><button class="btn-outline" onclick="openBlogAll()">Voir Tous les Articles</button></div>
+  </section>
+</div>
+
+<!-- ========== SHOP ========== -->
+<div id="page-shop" class="page">
+  <div class="page-hero">
+    <img src="https://images.pexels.com/photos/3097770/pexels-photo-3097770.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Shop">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content"><h1>Notre Boutique</h1><p>Plus de 32 variétés — trouvez votre compagnon vert idéal</p></div>
+  </div>
+  <div style="padding:50px 5% 80px;max-width:1300px;margin:0 auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.8rem;flex-wrap:wrap;gap:.8rem;">
+      <div class="products-tabs" id="shopTabs" style="justify-content:flex-start;margin:0;flex-wrap:wrap;">
+        <button class="tab-btn active" data-cat="all">🌿 Tout</button>
+        <button class="tab-btn" data-cat="tropical">🌴 Tropicales</button>
+        <button class="tab-btn" data-cat="succulente">🌵 Succulentes</button>
+        <button class="tab-btn" data-cat="fleurie">🌸 Fleuries</button>
+        <button class="tab-btn" data-cat="purificatrice">💨 Purificatrices</button>
+      </div>
+      <span id="shopCount" style="font-size:.85rem;color:var(--text-light);white-space:nowrap;font-weight:500;"></span>
+    </div>
+    <div class="shop-grid" id="shop-products"></div>
+  </div>
+</div>
+
+<!-- ========== PLANT CARE ========== -->
+<div id="page-care" class="page">
+  <div class="page-hero">
+    <img src="https://images.pexels.com/photos/1005058/pexels-photo-1005058.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Plant Care">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content"><h1>Guides de Soin des Plantes</h1><p>Tout ce dont vous avez besoin pour garder vos plantes heureuses et florissantes</p></div>
+  </div>
+  <div style="padding:70px 5% 20px;max-width:1200px;margin:0 auto;">
+    <div class="section-header"><h2>Soin par Type de Plante</h2><p>Choisissez votre type de plante ci-dessous pour des instructions de soin personnalisées par nos botanistes.</p></div>
+  </div>
+  <div class="care-grid">
+    <div class="care-card"><img src="https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Tropical"><div class="care-card-body"><h3>Plantes Tropicales</h3><p>Les plantes tropicales adorent la chaleur et l'humidité. Éloignez-les des courants d'air froid et arrosez quand le premier centimètre de terre est sec. Vaporisez leurs feuilles chaque semaine.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+    <div class="care-card"><img src="https://images.pexels.com/photos/1407305/pexels-photo-1407305.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Succulentes"><div class="care-card-body"><h3>Succulentes & Cactus</h3><p>Ces beautés résistantes à la sécheresse prospèrent dans la négligence. Arrosez abondamment mais rarement — une fois toutes les 2–3 semaines. Utilisez un sol drainant.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+    <div class="care-card"><img src="https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Fleuries"><div class="care-card-body"><h3>Plantes Fleuries</h3><p>Les plantes fleuries ont besoin d'un arrosage régulier et d'une lumière indirecte vive pour fleurir. Supprimez régulièrement les fleurs fanées et nourrissez-les mensuellement.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+    <div class="care-card"><img src="https://images.pexels.com/photos/3571563/pexels-photo-3571563.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Air Purifying"><div class="care-card-body"><h3>Plantes Purificatrices</h3><p>Les lys de paix, les plantes serpent et les pothos sont des champions pour purifier l'air intérieur. Ils tolèrent une faible luminosité et un arrosage irrégulier.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+    <div class="care-card"><img src="https://images.pexels.com/photos/2123482/pexels-photo-2123482.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Grandes Plantes"><div class="care-card-body"><h3>Grandes Plantes d'Exception</h3><p>Les ficus lyrata et les monsteras créent des points focaux dramatiques. Ils ont besoin d'une lumière indirecte vive, d'un arrosage régulier et d'un dépoussiérage occasionnel.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+    <div class="care-card"><img src="https://images.pexels.com/photos/4503273/pexels-photo-4503273.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Pet Friendly"><div class="care-card-body"><h3>Plantes Pet-Friendly</h3><p>Les plantes araignées, fougères de Boston et palmiers areca sont complètement non toxiques pour les chats et les chiens, tout en étant magnifiques dans n'importe quelle pièce.</p><button class="btn-outline" style="font-size:.85rem;" onclick="openGuide(this)">Voir le Guide Complet →</button></div></div>
+  </div>
+  <div class="care-tips">
+    <div class="section-header"><h2>Conseils Essentiels de Soin</h2><p>Astuces rapides que tout parent de plantes devrait connaître.</p></div>
+    <div class="care-tips-grid">
+      <div class="tip-card"><div class="tip-icon">💧</div><h4>Arrosage Correct</h4><p>Vérifiez toujours l'humidité du sol avant d'arroser. La plupart des plantes préfèrent sécher légèrement entre les arrosages pour prévenir la pourriture des racines.</p></div>
+      <div class="tip-card"><div class="tip-icon">☀️</div><h4>La Lumière Compte</h4><p>Une lumière indirecte vive convient à la plupart des plantes d'intérieur. Évitez de placer les plantes en plein soleil direct de l'après-midi qui peut brûler les feuilles.</p></div>
+      <div class="tip-card"><div class="tip-icon">🌡️</div><h4>Température</h4><p>La plupart des plantes d'intérieur prospèrent entre 15–24°C. Éloignez-les des radiateurs, des ventilateurs et des courants d'air froid près des fenêtres.</p></div>
+      <div class="tip-card"><div class="tip-icon">🪴</div><h4>Rempotage</h4><p>Rempotez quand les racines font le tour de la base ou sortent par les trous de drainage — généralement tous les 1–2 ans au printemps.</p></div>
+      <div class="tip-card"><div class="tip-icon">🌿</div><h4>Fertilisation</h4><p>Nourrissez avec un engrais liquide équilibré toutes les 2–4 semaines au printemps et en été. Réduisez à mensuel en hiver.</p></div>
+      <div class="tip-card"><div class="tip-icon">✂️</div><h4>Taille</h4><p>Supprimez régulièrement les feuilles mortes ou jaunissantes pour encourager une croissance saine et prévenir la propagation des parasites.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ABOUT ========== -->
+<div id="page-about" class="page">
+  <div class="page-hero">
+    <img src="https://images.pexels.com/photos/6913076/pexels-photo-6913076.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="About">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content"><h1>À Propos de GreenNest</h1><p>Notre histoire, notre mission, notre amour des plantes</p></div>
+  </div>
+  <div class="about-story">
+    <img src="https://images.pexels.com/photos/1005058/pexels-photo-1005058.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Notre pépinière">
+    <div class="about-story-text">
+      <h2>Cultivons le Vert Depuis 2015</h2>
+      <p>GreenNest est née d'une conviction simple : chaque maison mérite la beauté, le calme et la fraîcheur que les plantes apportent. Fondée en 2015 par une petite équipe de botanistes et d'amateurs de plantes passionnés, nous avons commencé avec une petite pépinière et un grand rêve.</p>
+      <p>Aujourd'hui, nous livrons plus de 1 900 variétés de plantes chez des milliers de foyers à travers le pays, chacune soigneusement sélectionnée, entretenue avec expertise et emballée avec amour. Chaque plante est accompagnée d'un guide de soins détaillé.</p>
+      <p>Nous nous engageons à un approvisionnement durable, des emballages écologiques et à redonner aux projets de reforestation à chaque commande. Quand vous achetez chez GreenNest, vous ne faites pas qu'acheter une plante — vous rejoignez un mouvement.</p>
+      <button class="btn-primary" style="margin-top:1rem;" onclick="showPage('contact')">Nous Contacter →</button>
+    </div>
+  </div>
+  <div class="about-values">
+    <h2>Nos Valeurs Fondamentales</h2>
+    <div class="values-grid">
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Qualité Avant Tout</h3><p>Chaque plante est inspectée avant de quitter notre pépinière. Nous ne faisons jamais de compromis sur la santé des plantes.</p></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h3>Durabilité</h3><p>100% d'emballages recyclés, des producteurs éthiques et compensation carbone sur chaque livraison.</p></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><h3>Communauté</h3><p>Des conseils de soin aux ateliers, nous sommes toujours là pour vous aider à agrandir votre famille verte.</p></div>
+      <div class="value-card"><div class="value-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><h3>Innovation</h3><p>Nous développons constamment de nouvelles méthodes de culture pour garantir des plantes plus saines pour vous.</p></div>
+    </div>
+  </div>
+  <div class="team-section">
+    <div class="section-header"><h2>Rencontrez Notre Équipe</h2><p>Les personnes passionnées derrière chaque plante que nous envoyons.</p></div>
+    <div class="team-grid">
+      <div class="team-card"><img src="https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=300" alt="Sophie"><h4>Sophie Laurent</h4><span>Fondatrice & Botaniste en Chef</span></div>
+      <div class="team-card"><img src="https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=300" alt="Emma"><h4>Emma Clarke</h4><span>Spécialiste Soin des Plantes</span></div>
+      <div class="team-card"><img src="https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg?auto=compress&cs=tinysrgb&w=300" alt="Léa"><h4>Léa Moreau</h4><span>Directrice Développement Durable</span></div>
+      <div class="team-card"><img src="https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=300" alt="Marc"><h4>Marc Dubois</h4><span>Logistique & Livraison</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CONTACT ========== -->
+<div id="page-contact" class="page">
+  <div class="page-hero">
+    <img src="https://images.pexels.com/photos/4503273/pexels-photo-4503273.jpeg?auto=compress&cs=tinysrgb&w=1400" alt="Contact">
+    <div class="page-hero-overlay"></div>
+    <div class="page-hero-content"><h1>Contactez-Nous</h1><p>Nous serions ravis d'avoir de vos nouvelles — questions, retours ou juste pour dire bonjour 🌿</p></div>
+  </div>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <h2>Parlons Plantes</h2>
+      <p>Que vous ayez besoin d'aide pour choisir la bonne plante, une question sur votre commande, ou des conseils de soin — notre équipe est là 7 jours sur 7.</p>
+      <div class="contact-item"><div class="contact-item-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6l.94-.94a2 2 0 0 1 2.1-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.71 16z"/></svg></div><div><h4>Téléphone</h4><p>+1 (555) 234-5678<br>Lun–Dim, 9h–18h</p></div></div>
+      <div class="contact-item"><div class="contact-item-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div><h4>Email</h4><p>hello@greennest.com<br>Réponse sous 24h</p></div></div>
+      <div class="contact-item"><div class="contact-item-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><h4>Pépinière</h4><p>42 Garden Street<br>Portland, OR 97201</p></div></div>
+      <div class="contact-item"><div class="contact-item-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div><div><h4>Horaires d'Ouverture</h4><p>Lun–Ven : 8h – 19h<br>Sam–Dim : 9h – 17h</p></div></div>
+    </div>
+    <div class="contact-form">
+      <h3>Envoyez-nous un Message</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Prénom</label><input type="text" placeholder="Sophie"></div>
+        <div class="form-group"><label>Nom</label><input type="text" placeholder="Laurent"></div>
+      </div>
+      <div class="form-group"><label>Adresse Email</label><input type="email" placeholder="sophie@exemple.com"></div>
+      <div class="form-group"><label>Sujet</label>
+        <select><option>Demande de Commande</option><option>Aide Soin des Plantes</option><option>Retours & Remboursements</option><option>Question Générale</option><option>Partenariat</option></select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Comment pouvons-nous vous aider ?"></textarea></div>
+      <button class="btn-primary" style="width:100%;padding:.85rem;font-size:1rem;">Envoyer le Message 🌱</button>
+    </div>
+  </div>
+  <div style="padding:0 5% 80px;">
+    <div class="section-header" style="padding-top:60px;"><h2>Trouvez Notre Pépinière</h2><p>Venez nous rendre visite — nous adorerions vous faire visiter nos serres.</p></div>
+    <img style="width:100%;height:350px;object-fit:cover;border-radius:20px;display:block;" src="https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Pépinière">
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <img class="footer-bg" src="https://images.pexels.com/photos/4751978/pexels-photo-4751978.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="">
+  <div class="footer-overlay"></div>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="nav-logo" onclick="showPage('home')" style="cursor:pointer;">
+          <svg viewBox="0 0 36 36" fill="none" style="width:26px;height:26px"><path d="M12 26h12l-1.5 4h-9L12 26z" fill="rgba(255,255,255,.6)"/><path d="M11 24h14v3H11z" fill="rgba(255,255,255,.8)"/><line x1="18" y1="24" x2="18" y2="14" stroke="white" stroke-width="1.8" stroke-linecap="round"/><path d="M18 18 C14 16 10 12 11 7 C14 8 17 12 18 18Z" fill="rgba(255,255,255,.9)"/><path d="M18 15 C22 13 26 9 25 4 C22 5 19 9 18 15Z" fill="white"/></svg>
+          Green<span>Nest</span>
+        </a>
+        <p>Nous croyons que chaque maison mérite une touche de vert. Plantes soigneusement sélectionnées, livrées à votre porte.</p>
+        <div class="footer-social">
+          <a href="#" class="social-btn" title="Twitter"><svg viewBox="0 0 24 24"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
+          <a href="#" class="social-btn" title="Instagram"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
+          <a href="#" class="social-btn" title="Facebook"><svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" class="social-btn" title="Pinterest"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.24 2.65 7.86 6.39 9.29-.09-.78-.17-1.98.03-2.83.19-.77 1.27-5.38 1.27-5.38s-.32-.65-.32-1.61c0-1.51.88-2.64 1.97-2.64.93 0 1.38.7 1.38 1.54 0 .94-.6 2.34-.91 3.64-.26 1.09.54 1.97 1.6 1.97 1.92 0 3.2-2.46 3.2-5.37 0-2.22-1.49-3.88-4.18-3.88-3.04 0-4.93 2.27-4.93 4.8 0 .87.26 1.48.67 1.95.19.22.21.31.14.57-.05.19-.16.64-.2.82-.07.26-.27.36-.5.26-1.38-.57-2.02-2.09-2.02-3.8 0-2.83 2.39-6.22 7.14-6.22 3.81 0 6.32 2.76 6.32 5.72 0 3.91-2.17 6.85-5.35 6.85-1.07 0-2.07-.58-2.42-1.23l-.66 2.57c-.24.91-.88 2.05-1.31 2.74.99.3 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Boutique</h4><ul><li><a onclick="showPage('shop')">Toutes les Plantes</a></li><li><a onclick="showPage('shop')">Plantes Tropicales</a></li><li><a onclick="showPage('shop')">Succulentes</a></li><li><a onclick="showPage('shop')">Purificatrices d'Air</a></li><li><a onclick="showPage('shop')">Coffrets Cadeaux</a></li></ul></div>
+      <div class="footer-col"><h4>Aide</h4><ul><li><a onclick="showPage('care')">Guides de Soin</a></li><li><a onclick="showPage('contact')">Livraison</a></li><li><a onclick="showPage('contact')">Politique de Retour</a></li><li><a onclick="showPage('contact')">FAQ</a></li><li><a onclick="showPage('contact')">Nous Contacter</a></li></ul></div>
+      <div class="footer-col"><h4>Entreprise</h4><ul><li><a onclick="showPage('about')">À Propos</a></li><li><a onclick="showPage('about')">Durabilité</a></li><li><a onclick="showPage('about')">Notre Équipe</a></li><li><a onclick="showPage('contact')">Presse</a></li><li><a href="#">Blog</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 GreenNest. Tous droits réservés. Images : Pexels (Licence Gratuite)</p>
+      <p>Politique de Confidentialité · Conditions d'Utilisation · Paramètres Cookies</p>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
