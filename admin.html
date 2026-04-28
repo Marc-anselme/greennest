@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GreenNest – Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green-deep:#1a3d2b;--green-mid:#2d6a4f;--green-bright:#40916c;
+  --green-light:#74c69d;--green-pale:#d8f3dc;--green-wash:#f0faf2;
+  --cream:#faf9f6;--text-dark:#1c2b20;--text-mid:#4a5e50;--text-light:#7a9080;
+  --red:#e53e3e;--shadow:0 4px 24px rgba(26,61,43,.10);--shadow-lg:0 12px 48px rgba(26,61,43,.16);
+  --sidebar-w:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f4f7f5;color:var(--text-dark);min-height:100vh;}
+input,textarea,select,button{font-family:'DM Sans',sans-serif;}
+
+/* LOGIN */
+#loginPage{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--green-deep),var(--green-mid) 60%,var(--green-bright));position:fixed;inset:0;z-index:9999;}
+.login-card{background:white;border-radius:28px;padding:3rem 2.5rem;width:min(440px,92vw);box-shadow:0 40px 100px rgba(0,0,0,.3);animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.login-logo{display:flex;align-items:center;gap:10px;margin-bottom:2rem;justify-content:center;}
+.login-logo-text{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--green-deep);}
+.login-logo-text span{color:var(--green-bright);}
+.login-title{text-align:center;margin-bottom:.4rem;font-size:1.5rem;font-weight:700;color:var(--green-deep);}
+.login-sub{text-align:center;color:var(--text-light);font-size:.9rem;margin-bottom:2rem;}
+.login-label{display:block;font-size:.8rem;font-weight:600;color:var(--text-mid);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em;}
+.login-input{width:100%;padding:.85rem 1rem;border:1.5px solid #e2e8f0;border-radius:12px;font-size:.95rem;color:var(--text-dark);outline:none;transition:border-color .2s,box-shadow .2s;background:#fafafa;}
+.login-input:focus{border-color:var(--green-bright);box-shadow:0 0 0 3px rgba(64,145,108,.12);background:white;}
+.login-group{margin-bottom:1.2rem;}
+.login-btn{width:100%;padding:1rem;background:var(--green-mid);color:white;border:none;border-radius:12px;font-size:1rem;font-weight:600;cursor:pointer;transition:background .2s;margin-top:.5rem;}
+.login-btn:hover{background:var(--green-deep);}
+.login-error{background:#fff5f5;border:1px solid #fed7d7;border-radius:10px;color:var(--red);font-size:.85rem;padding:.7rem 1rem;margin-top:.8rem;display:none;}
+.login-hint{text-align:center;color:var(--text-light);font-size:.78rem;margin-top:1.2rem;}
+
+/* DASHBOARD */
+#dashboard{display:none;min-height:100vh;}
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:var(--green-deep);color:white;display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.sidebar-logo{padding:1.5rem 1.4rem 1rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sidebar-logo-text{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:white;}
+.sidebar-logo-text span{color:var(--green-light);}
+.sidebar-nav{flex:1;padding:1rem 0;}
+.sidebar-section{padding:.5rem 1.4rem .3rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.35);}
+.sidebar-item{display:flex;align-items:center;gap:12px;padding:.7rem 1.4rem;cursor:pointer;color:rgba(255,255,255,.7);font-size:.88rem;font-weight:500;border-left:3px solid transparent;transition:all .15s;}
+.sidebar-item:hover{background:rgba(255,255,255,.06);color:white;}
+.sidebar-item.active{background:rgba(116,198,157,.12);color:var(--green-light);border-left-color:var(--green-light);}
+.sidebar-item svg{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+.sidebar-footer{padding:1rem 1.4rem;border-top:1px solid rgba(255,255,255,.1);}
+.logout-btn{display:flex;align-items:center;gap:10px;padding:.65rem 1rem;border-radius:10px;cursor:pointer;color:rgba(255,255,255,.6);font-size:.85rem;font-weight:500;background:none;border:1.5px solid rgba(255,255,255,.15);width:100%;transition:all .2s;}
+.logout-btn:hover{background:rgba(229,62,62,.15);color:#fc8181;border-color:#fc8181;}
+
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:white;border-bottom:1px solid rgba(64,145,108,.12);padding:.85rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 8px rgba(26,61,43,.06);}
+.topbar-title{font-size:1.1rem;font-weight:700;color:var(--green-deep);}
+.topbar-user{display:flex;align-items:center;gap:.7rem;color:var(--text-mid);font-size:.85rem;}
+.topbar-avatar{width:36px;height:36px;background:var(--green-pale);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--green-mid);font-weight:700;font-size:.9rem;}
+
+.content{padding:2rem;flex:1;}
+.section{display:none;} .section.active{display:block;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat-card{background:white;border-radius:16px;padding:1.4rem 1.5rem;box-shadow:var(--shadow);}
+.stat-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-light);margin-bottom:.4rem;}
+.stat-value{font-size:2rem;font-weight:700;color:var(--green-deep);}
+.stat-sub{font-size:.78rem;color:var(--text-light);margin-top:.2rem;}
+.stat-icon{float:right;width:44px;height:44px;background:var(--green-wash);border-radius:12px;display:flex;align-items:center;justify-content:center;}
+.stat-icon svg{width:22px;height:22px;stroke:var(--green-bright);fill:none;stroke-width:2;stroke-linecap:round;}
+.btn-add svg,.btn-edit svg,.btn-del svg,.logout-btn svg{pointer-events:none;}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap;}
+.section-title{font-size:1.4rem;font-weight:700;color:var(--green-deep);}
+.btn-add{display:inline-flex;align-items:center;gap:8px;padding:.6rem 1.2rem;background:var(--green-mid);color:white;border:none;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;transition:background .2s;}
+.btn-add:hover{background:var(--green-deep);}
+.btn-add svg{width:16px;height:16px;stroke:white;fill:none;stroke-width:2.5;}
+
+.table-wrap{background:white;border-radius:16px;box-shadow:var(--shadow);overflow:hidden;}
+.table-search{padding:1rem 1.5rem;border-bottom:1px solid #f0f4f1;display:flex;align-items:center;gap:.7rem;}
+.table-search-input{flex:1;padding:.55rem 1rem;border:1.5px solid #e2e8f0;border-radius:8px;font-size:.85rem;color:var(--text-dark);outline:none;transition:border-color .2s;}
+.table-search-input:focus{border-color:var(--green-bright);}
+table{width:100%;border-collapse:collapse;}
+thead{background:#f8faf8;}
+th{padding:.85rem 1.2rem;text-align:left;font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text-light);white-space:nowrap;}
+td{padding:.9rem 1.2rem;border-top:1px solid #f0f4f1;font-size:.85rem;color:var(--text-dark);vertical-align:middle;}
+tr:hover td{background:#fafcfa;}
+.product-img-cell{width:52px;height:52px;border-radius:10px;object-fit:cover;}
+.badge{display:inline-block;padding:.2rem .65rem;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-green{background:var(--green-pale);color:var(--green-mid);}
+.badge-blue{background:#ebf8ff;color:#2b6cb0;}
+.badge-orange{background:#fef3c7;color:#92400e;}
+.badge-purple{background:#faf5ff;color:#6b46c1;}
+.action-btns{display:flex;gap:.5rem;}
+.btn-edit,.btn-del{padding:.38rem .7rem;border-radius:7px;border:none;cursor:pointer;font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:4px;transition:all .15s;}
+.btn-edit{background:var(--green-wash);color:var(--green-mid);}
+.btn-edit:hover{background:var(--green-pale);color:var(--green-deep);}
+.btn-del{background:#fff5f5;color:var(--red);}
+.btn-del:hover{background:#fed7d7;}
+.btn-edit svg,.btn-del svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;}
+.cat-chip{display:inline-block;padding:.22rem .6rem;border-radius:6px;font-size:.72rem;font-weight:600;background:var(--green-wash);color:var(--green-mid);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:white;border-radius:20px;width:min(580px,95vw);max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:fadeUp .3s ease;}
+.modal-head{position:sticky;top:0;background:white;padding:1.4rem 1.6rem;border-bottom:1px solid #f0f4f1;display:flex;align-items:center;justify-content:space-between;z-index:1;}
+.modal-head-title{font-size:1.1rem;font-weight:700;color:var(--green-deep);}
+.modal-close{width:32px;height:32px;border-radius:50%;border:none;background:var(--green-wash);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-mid);font-size:1.1rem;}
+.modal-close:hover{background:var(--green-pale);}
+.modal-body{padding:1.6rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{margin-bottom:1.1rem;}
+.form-label{display:block;font-size:.8rem;font-weight:600;color:var(--text-mid);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.04em;}
+.form-control{width:100%;padding:.7rem .9rem;border:1.5px solid #e2e8f0;border-radius:10px;font-size:.88rem;color:var(--text-dark);outline:none;transition:border-color .2s;background:#fafafa;}
+.form-control:focus{border-color:var(--green-bright);box-shadow:0 0 0 3px rgba(64,145,108,.1);background:white;}
+textarea.form-control{min-height:90px;resize:vertical;}
+.modal-foot{padding:1rem 1.6rem;border-top:1px solid #f0f4f1;display:flex;justify-content:flex-end;gap:.7rem;}
+.btn-cancel{padding:.65rem 1.2rem;border:1.5px solid #e2e8f0;border-radius:10px;background:white;color:var(--text-mid);font-size:.88rem;font-weight:600;cursor:pointer;}
+.btn-save{padding:.65rem 1.4rem;border:none;border-radius:10px;background:var(--green-mid);color:white;font-size:.88rem;font-weight:600;cursor:pointer;}
+.btn-save:hover{background:var(--green-deep);}
+
+/* IMAGE WIDGET */
+.img-upload-tabs{display:flex;gap:.5rem;margin-bottom:.6rem;}
+.img-tab-btn{flex:1;padding:.45rem;border:1.5px solid #e2e8f0;border-radius:8px;background:white;font-size:.78rem;font-weight:600;color:var(--text-mid);cursor:pointer;transition:all .15s;}
+.img-tab-btn.active{border-color:var(--green-bright);background:var(--green-wash);color:var(--green-mid);}
+.img-panel{display:none;} .img-panel.show{display:block;}
+.img-upload-zone{border:2px dashed #c8dfd0;border-radius:12px;padding:1.2rem;text-align:center;cursor:pointer;background:#f8fcf9;transition:all .2s;position:relative;}
+.img-upload-zone:hover,.img-upload-zone.dragover{border-color:var(--green-bright);background:var(--green-wash);}
+.img-upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.img-upload-icon{font-size:1.8rem;margin-bottom:.4rem;}
+.img-upload-label{font-size:.8rem;color:var(--text-light);line-height:1.5;}
+.img-upload-label strong{color:var(--green-mid);}
+.img-final-preview{width:100%;max-height:160px;object-fit:cover;border-radius:10px;margin-top:.6rem;border:2px solid var(--green-pale);display:none;}
+.img-final-preview.show{display:block;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--green-deep);color:white;padding:.85rem 1.4rem;border-radius:12px;font-size:.88rem;font-weight:500;box-shadow:var(--shadow-lg);z-index:9000;display:none;}
+.toast.show{display:block;animation:fadeUp .3s ease;}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:600;display:none;align-items:center;justify-content:center;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:white;border-radius:18px;padding:2rem;width:min(380px,92vw);box-shadow:var(--shadow-lg);text-align:center;animation:fadeUp .25s ease;}
+.confirm-icon{width:56px;height:56px;background:#fff5f5;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.confirm-icon svg{width:26px;height:26px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round;}
+.confirm-title{font-size:1.1rem;font-weight:700;color:var(--text-dark);margin-bottom:.5rem;}
+.confirm-text{font-size:.88rem;color:var(--text-light);margin-bottom:1.5rem;}
+.confirm-btns{display:flex;gap:.7rem;justify-content:center;}
+.btn-confirm-cancel{padding:.65rem 1.4rem;border:1.5px solid #e2e8f0;border-radius:10px;background:white;color:var(--text-mid);font-size:.88rem;font-weight:600;cursor:pointer;}
+.btn-confirm-del{padding:.65rem 1.4rem;border:none;border-radius:10px;background:var(--red);color:white;font-size:.88rem;font-weight:600;cursor:pointer;}
+
+/* SETTINGS */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;}
+.settings-card{background:white;border-radius:16px;padding:1.6rem;box-shadow:var(--shadow);}
+.settings-card-title{font-size:1rem;font-weight:700;color:var(--green-deep);margin-bottom:1rem;padding-bottom:.7rem;border-bottom:1px solid #f0f4f1;}
+.wa-badge{display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#2e7d32;padding:.4rem .9rem;border-radius:20px;font-size:.8rem;font-weight:600;margin-bottom:1rem;}
+
+/* MOBILE */
+.sidebar-toggle{display:none;position:fixed;top:.8rem;left:.8rem;z-index:300;width:42px;height:42px;background:var(--green-deep);border:none;border-radius:10px;cursor:pointer;color:white;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.25);}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;}
+.sidebar-overlay.show{display:block;}
+
+@media(max-width:900px){
+  /* SIDEBAR */
+  .sidebar{
+    position:fixed;top:0;left:0;height:100vh;
+    transform:translateX(-100%);
+    transition:transform .28s cubic-bezier(.4,0,.2,1);
+    z-index:200;
+    box-shadow:4px 0 24px rgba(0,0,0,.18);
+  }
+  .sidebar.open{transform:translateX(0);}
+
+  /* MAIN */
+  .main{margin-left:0;}
+  .sidebar-toggle{display:flex;}
+
+  /* TOPBAR */
+  .topbar{padding:.8rem 1rem .8rem 4rem;}
+  .topbar-title{font-size:.95rem;}
+  .topbar-user span{display:none;}
+
+  /* CONTENT */
+  .content{padding:1rem;}
+
+  /* STATS */
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:.7rem;margin-bottom:1.2rem;}
+  .stat-value{font-size:1.6rem;}
+
+  /* TABLES */
+  .table-wrap{border-radius:12px;}
+  table{font-size:.8rem;}
+  th,td{padding:.65rem .8rem;}
+
+  /* FORMS */
+  .form-row{grid-template-columns:1fr;}
+  .settings-grid{grid-template-columns:1fr;}
+
+  /* SECTION HEADER */
+  .section-header{flex-direction:column;align-items:flex-start;gap:.7rem;}
+  .section-title{font-size:1.1rem;}
+  .btn-add{font-size:.82rem;padding:.55rem 1rem;}
+
+  /* MODAL */
+  .modal-box{width:100%;max-height:95vh;border-radius:16px 16px 0 0;align-self:flex-end;}
+  .modal-overlay{align-items:flex-end;padding:0;}
+}
+
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr 1fr;gap:.5rem;}
+  .stat-card{padding:1rem;}
+  .stat-value{font-size:1.4rem;}
+  .stat-icon{width:36px;height:36px;}
+  .content{padding:.75rem;}
+  .action-btns{flex-direction:column;gap:.3rem;}
+  .btn-edit,.btn-del{font-size:.72rem;padding:.32rem .55rem;}
+  /* Hide less critical table columns on very small screens */
+  th:nth-child(4),td:nth-child(4),
+  th:nth-child(5),td:nth-child(5){display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <svg viewBox="0 0 36 36" fill="none" style="width:36px;height:36px">
+        <path d="M12 26h12l-1.5 4h-9L12 26z" fill="#2d6a4f"/>
+        <path d="M11 24h14v3H11z" fill="#40916c"/>
+        <line x1="18" y1="24" x2="18" y2="14" stroke="#2d6a4f" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M18 18 C14 16 10 12 11 7 C14 8 17 12 18 18Z" fill="#52b788"/>
+        <path d="M18 15 C22 13 26 9 25 4 C22 5 19 9 18 15Z" fill="#40916c"/>
+      </svg>
+      <div class="login-logo-text">Green<span>Nest</span></div>
+    </div>
+    <h2 class="login-title">Espace Administrateur</h2>
+    <p class="login-sub">Connectez-vous pour gérer votre boutique</p>
+    <div class="login-group">
+      <label class="login-label">Identifiant</label>
+      <input class="login-input" type="text" id="loginUser" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="login-group">
+      <label class="login-label">Mot de passe</label>
+      <input class="login-input" type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Se connecter →</button>
+    <div class="login-error" id="loginError">❌ Identifiant ou mot de passe incorrect.</div>
+    <p class="login-hint">Accès réservé à l'équipe GreenNest<br><small style="opacity:.7">Identifiant : admin &nbsp;|&nbsp; Mot de passe : greennest2026</small></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 36 36" fill="none" style="width:28px;height:28px;flex-shrink:0">
+        <path d="M11 24h14v3H11z" fill="rgba(255,255,255,.8)"/>
+        <path d="M18 18 C14 16 10 12 11 7 C14 8 17 12 18 18Z" fill="rgba(116,198,157,.9)"/>
+        <path d="M18 15 C22 13 26 9 25 4 C22 5 19 9 18 15Z" fill="rgba(255,255,255,.8)"/>
+      </svg>
+      <div class="sidebar-logo-text">Green<span>Nest</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Général</div>
+      <div class="sidebar-item active" id="nav-dashboard-home" onclick="showSection('dashboard-home')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Tableau de bord
+      </div>
+      <div class="sidebar-section">Boutique</div>
+      <div class="sidebar-item" id="nav-products" onclick="showSection('products')">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Produits (Plantes)
+      </div>
+      <div class="sidebar-item" id="nav-categories" onclick="showSection('categories')">
+        <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Catégories
+      </div>
+      <div class="sidebar-section">Contenu</div>
+      <div class="sidebar-item" id="nav-hero" onclick="showSection('hero')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        Hero & Bannière
+      </div>
+      <div class="sidebar-item" id="nav-blog" onclick="showSection('blog')">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Articles Blog
+      </div>
+      <div class="sidebar-item" id="nav-team" onclick="showSection('team')">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Équipe
+      </div>
+      <div class="sidebar-item" id="nav-testimonials" onclick="showSection('testimonials')">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Témoignages
+      </div>
+      <div class="sidebar-section">Config</div>
+      <div class="sidebar-item" id="nav-contact-info" onclick="showSection('contact-info')">
+        <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6z"/></svg>
+        Coordonnées & Contact
+      </div>
+      <div class="sidebar-item" id="nav-settings" onclick="showSection('settings')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Paramètres
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Déconnexion
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">Tableau de bord</div>
+      <div class="topbar-user">
+        <span>Administrateur</span>
+        <div class="topbar-avatar">A</div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD HOME -->
+      <div class="section active" id="section-dashboard-home">
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="stat-label">Produits</div><div class="stat-value" id="stat-products">32</div><div class="stat-sub">plantes en catalogue</div></div>
+          <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg></div><div class="stat-label">Articles Blog</div><div class="stat-value" id="stat-blog">3</div><div class="stat-sub">articles publiés</div></div>
+          <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="stat-label">Équipe</div><div class="stat-value" id="stat-team">4</div><div class="stat-sub">membres affichés</div></div>
+          <div class="stat-card"><div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="stat-label">Témoignages</div><div class="stat-value" id="stat-testimonials">3</div><div class="stat-sub">avis clients</div></div>
+        </div>
+        <div style="background:white;border-radius:16px;padding:1.5rem;box-shadow:var(--shadow);">
+          <h3 style="color:var(--green-deep);margin-bottom:1rem;font-size:1rem;">🌿 Bienvenue dans le Dashboard GreenNest</h3>
+          <p style="color:var(--text-mid);font-size:.88rem;line-height:1.7;margin-bottom:1rem;">Gérez l'intégralité du contenu de votre boutique depuis cet espace.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-top:1rem;">
+            <button onclick="showSection('products')" style="padding:.9rem;background:var(--green-wash);border:1.5px solid var(--green-pale);border-radius:12px;cursor:pointer;color:var(--green-mid);font-weight:600;font-size:.85rem;">🌱 Produits</button>
+            <button onclick="showSection('blog')" style="padding:.9rem;background:var(--green-wash);border:1.5px solid var(--green-pale);border-radius:12px;cursor:pointer;color:var(--green-mid);font-weight:600;font-size:.85rem;">📝 Blog</button>
+            <button onclick="showSection('team')" style="padding:.9rem;background:var(--green-wash);border:1.5px solid var(--green-pale);border-radius:12px;cursor:pointer;color:var(--green-mid);font-weight:600;font-size:.85rem;">👥 Équipe</button>
+            <button onclick="showSection('settings')" style="padding:.9rem;background:var(--green-wash);border:1.5px solid var(--green-pale);border-radius:12px;cursor:pointer;color:var(--green-mid);font-weight:600;font-size:.85rem;">⚙️ Paramètres</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS -->
+      <div class="section" id="section-products">
+        <div class="section-header">
+          <div class="section-title">🌱 Produits / Plantes</div>
+          <button class="btn-add" onclick="openProductModal(null)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter une plante</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-light)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="table-search-input" placeholder="Rechercher une plante…" oninput="renderProducts(this.value)">
+          </div>
+          <div style="overflow-x:auto;"><table><thead><tr><th>Image</th><th>Nom</th><th>Catégorie</th><th>Lumière</th><th>Niveau</th><th>Prix</th><th>Badge</th><th>Actions</th></tr></thead><tbody id="productsTable"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="section" id="section-categories">
+        <div class="section-header">
+          <div class="section-title">📂 Catégories</div>
+          <button class="btn-add" onclick="openCatModal(null)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter catégorie</button>
+        </div>
+        <div class="table-wrap"><div style="overflow-x:auto;"><table><thead><tr><th>Nom</th><th>Clé (slug)</th><th>Nb. produits</th><th>Actions</th></tr></thead><tbody id="categoriesTable"></tbody></table></div></div>
+      </div>
+
+      <!-- HERO -->
+      <div class="section" id="section-hero">
+        <div class="section-title" style="margin-bottom:1.5rem;">🖼️ Hero & Bannière d'accueil</div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">Texte Hero</div>
+            <div class="form-group"><label class="form-label">Titre ligne 1</label><input class="form-control" id="heroTitle1" placeholder="Bring Nature"></div>
+            <div class="form-group"><label class="form-label">Titre ligne 2 (mis en valeur)</label><input class="form-control" id="heroTitle2" placeholder="Indoors"></div>
+            <div class="form-group"><label class="form-label">Sous-titre</label><textarea class="form-control" id="heroSubtitle"></textarea></div>
+            <div class="form-group"><label class="form-label">Texte bouton CTA</label><input class="form-control" id="heroCTA" placeholder="Shop Now"></div>
+            <div class="form-group"><label class="form-label">Stat 1</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;"><input class="form-control" id="heroStat1Val" placeholder="1,900+"><input class="form-control" id="heroStat1Lbl" placeholder="Varieties"></div></div>
+            <div class="form-group"><label class="form-label">Stat 2</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;"><input class="form-control" id="heroStat2Val" placeholder="50K+"><input class="form-control" id="heroStat2Lbl" placeholder="Happy Homes"></div></div>
+            <div class="form-group"><label class="form-label">Stat 3</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;"><input class="form-control" id="heroStat3Val" placeholder="4.9★"><input class="form-control" id="heroStat3Lbl" placeholder="Rating"></div></div>
+            <button class="btn-save" onclick="saveHero()">💾 Sauvegarder</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">Image Hero</div>
+            <div class="form-group"><div id="hero-img-widget"></div></div>
+            <button class="btn-save" onclick="saveHero()">💾 Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOG -->
+      <div class="section" id="section-blog">
+        <div class="section-header">
+          <div class="section-title">📝 Articles Blog</div>
+          <button class="btn-add" onclick="openBlogModal(null)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nouvel article</button>
+        </div>
+        <div class="table-wrap"><div style="overflow-x:auto;"><table><thead><tr><th>Image</th><th>Titre</th><th>Tag</th><th>Actions</th></tr></thead><tbody id="blogTable"></tbody></table></div></div>
+      </div>
+
+      <!-- TEAM -->
+      <div class="section" id="section-team">
+        <div class="section-header">
+          <div class="section-title">👥 Équipe</div>
+          <button class="btn-add" onclick="openTeamModal(null)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter membre</button>
+        </div>
+        <div class="table-wrap"><div style="overflow-x:auto;"><table><thead><tr><th>Photo</th><th>Nom</th><th>Poste</th><th>Actions</th></tr></thead><tbody id="teamTable"></tbody></table></div></div>
+      </div>
+
+      <!-- TESTIMONIALS -->
+      <div class="section" id="section-testimonials">
+        <div class="section-header">
+          <div class="section-title">💬 Témoignages clients</div>
+          <button class="btn-add" onclick="openTestiModal(null)"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Ajouter avis</button>
+        </div>
+        <div class="table-wrap"><div style="overflow-x:auto;"><table><thead><tr><th>Photo</th><th>Nom</th><th>Note</th><th>Commentaire</th><th>Actions</th></tr></thead><tbody id="testiTable"></tbody></table></div></div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="section" id="section-contact-info">
+        <div class="section-title" style="margin-bottom:1.5rem;">📞 Coordonnées & Contact</div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">Informations de Contact</div>
+            <div class="form-group"><label class="form-label">Téléphone</label><input class="form-control" id="ci-phone"></div>
+            <div class="form-group"><label class="form-label">Email</label><input class="form-control" id="ci-email"></div>
+            <div class="form-group"><label class="form-label">Adresse</label><input class="form-control" id="ci-address"></div>
+            <div class="form-group"><label class="form-label">Horaires Lun-Ven</label><input class="form-control" id="ci-hours1"></div>
+            <div class="form-group"><label class="form-label">Horaires Sam-Dim</label><input class="form-control" id="ci-hours2"></div>
+            <button class="btn-save" onclick="saveContactInfo()">💾 Sauvegarder</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">WhatsApp</div>
+            <div class="wa-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.997 2C6.473 2 2 6.475 2 12.001c0 1.769.463 3.519 1.343 5.07L2 22l5.055-1.329A9.947 9.947 0 0 0 11.997 22C17.523 22 22 17.525 22 12c0-5.524-4.477-10-10.003-10z"/></svg>WhatsApp actif</div>
+            <div class="form-group"><label class="form-label">Numéro WhatsApp</label><input class="form-control" id="ci-whatsapp" type="tel"></div>
+            <div class="form-group"><label class="form-label">Message par défaut</label><textarea class="form-control" id="ci-wa-msg"></textarea></div>
+            <button class="btn-save" onclick="saveContactInfo()">💾 Sauvegarder</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">Réseaux Sociaux</div>
+            <div class="form-group"><label class="form-label">Twitter / X</label><input class="form-control" id="ci-twitter"></div>
+            <div class="form-group"><label class="form-label">Instagram</label><input class="form-control" id="ci-instagram"></div>
+            <div class="form-group"><label class="form-label">Facebook</label><input class="form-control" id="ci-facebook"></div>
+            <div class="form-group"><label class="form-label">Pinterest</label><input class="form-control" id="ci-pinterest"></div>
+            <button class="btn-save" onclick="saveContactInfo()">💾 Sauvegarder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="section" id="section-settings">
+        <div class="section-title" style="margin-bottom:1.5rem;">⚙️ Paramètres du site</div>
+        <div class="settings-grid">
+          <div class="settings-card">
+            <div class="settings-card-title">Informations du site</div>
+            <div class="form-group"><label class="form-label">Nom du site</label><input class="form-control" id="st-sitename" value="GreenNest"></div>
+            <div class="form-group"><label class="form-label">Slogan</label><input class="form-control" id="st-tagline"></div>
+            <div class="form-group"><label class="form-label">Description SEO</label><textarea class="form-control" id="st-desc"></textarea></div>
+            <button class="btn-save" onclick="saveSettings()">💾 Sauvegarder</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">Newsletter</div>
+            <div class="form-group"><label class="form-label">Titre</label><input class="form-control" id="st-nl-title"></div>
+            <div class="form-group"><label class="form-label">Sous-titre</label><textarea class="form-control" id="st-nl-sub"></textarea></div>
+            <button class="btn-save" onclick="saveSettings()">💾 Sauvegarder</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">Sécurité Admin</div>
+            <div class="form-group"><label class="form-label">Nouveau mot de passe</label><input class="form-control" type="password" id="st-newpass"></div>
+            <div class="form-group"><label class="form-label">Confirmer</label><input class="form-control" type="password" id="st-newpass2"></div>
+            <button class="btn-save" onclick="changePassword()">🔐 Changer le mot de passe</button>
+          </div>
+          <div class="settings-card">
+            <div class="settings-card-title">Données</div>
+            <p style="font-size:.82rem;color:var(--text-light);margin-bottom:1rem;">Données stockées localement dans votre navigateur.</p>
+            <button onclick="exportData()" style="display:block;width:100%;padding:.65rem;background:var(--green-wash);border:1.5px solid var(--green-pale);border-radius:10px;color:var(--green-mid);font-weight:600;font-size:.85rem;cursor:pointer;margin-bottom:.6rem;">📥 Exporter (JSON)</button>
+            <button onclick="resetAllData()" style="display:block;width:100%;padding:.65rem;background:#fff5f5;border:1.5px solid #fed7d7;border-radius:10px;color:var(--red);font-weight:600;font-size:.85rem;cursor:pointer;">🗑️ Réinitialiser les données</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-head-title" id="productModalTitle">Ajouter une plante</div><button class="modal-close" onclick="closeModal('productModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="pm-id">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nom *</label><input class="form-control" id="pm-name" placeholder="Monstera Deliciosa"></div>
+        <div class="form-group"><label class="form-label">Catégorie *</label><select class="form-control" id="pm-categorie"><option value="tropical">Tropical</option><option value="succulente">Succulente</option><option value="fleurie">Fleurie</option><option value="purificatrice">Purificatrice</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Luminosité</label><select class="form-control" id="pm-lumiere"><option value="faible">Faible</option><option value="moyenne">Moyenne</option><option value="forte">Forte</option></select></div>
+        <div class="form-group"><label class="form-label">Niveau de soin</label><select class="form-control" id="pm-soin"><option value="debutant">Débutant</option><option value="intermediaire">Intermédiaire</option><option value="expert">Expert</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Prix ($) *</label><input class="form-control" type="number" id="pm-price" placeholder="24.99" step="0.01" min="0"></div>
+        <div class="form-group"><label class="form-label">Ancien prix ($)</label><input class="form-control" type="number" id="pm-old" placeholder="34.00" step="0.01" min="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Badge</label><select class="form-control" id="pm-badge"><option value="">— Aucun —</option><option>Bestseller</option><option>Nouveau</option><option>Populaire</option><option>Rare</option><option>Saison</option><option>Parfumée</option><option>Fleurie</option></select></div>
+        <div class="form-group"><label class="form-label">Label court</label><input class="form-control" id="pm-label" placeholder="Tropical · Faible luminosité"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Image</label><div id="pm-img-widget"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('productModal')">Annuler</button><button class="btn-save" onclick="saveProduct()">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="catModal">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-head-title" id="catModalTitle">Ajouter une catégorie</div><button class="modal-close" onclick="closeModal('catModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="cm-idx">
+      <div class="form-group"><label class="form-label">Nom affiché *</label><input class="form-control" id="cm-name" placeholder="Tropical"></div>
+      <div class="form-group"><label class="form-label">Clé slug *</label><input class="form-control" id="cm-slug" placeholder="tropical"></div>
+    </div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('catModal')">Annuler</button><button class="btn-save" onclick="saveCat()">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="blogModal">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-head-title" id="blogModalTitle">Nouvel article</div><button class="modal-close" onclick="closeModal('blogModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="bm-idx">
+      <div class="form-group"><label class="form-label">Titre *</label><input class="form-control" id="bm-title"></div>
+      <div class="form-group"><label class="form-label">Tag</label><input class="form-control" id="bm-tag" placeholder="Soin des Plantes"></div>
+      <div class="form-group"><label class="form-label">Image</label><div id="bm-img-widget"></div></div>
+      <div class="form-group"><label class="form-label">Contenu</label><textarea class="form-control" id="bm-body" style="min-height:120px;" placeholder="Contenu de l'article…"></textarea></div>
+    </div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('blogModal')">Annuler</button><button class="btn-save" onclick="saveBlog()">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="teamModal">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-head-title" id="teamModalTitle">Ajouter un membre</div><button class="modal-close" onclick="closeModal('teamModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tm-idx">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nom *</label><input class="form-control" id="tm-name"></div>
+        <div class="form-group"><label class="form-label">Poste *</label><input class="form-control" id="tm-role"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Photo</label><div id="tm-img-widget"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('teamModal')">Annuler</button><button class="btn-save" onclick="saveTeam()">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="testiModal">
+  <div class="modal-box">
+    <div class="modal-head"><div class="modal-head-title" id="testiModalTitle">Ajouter un témoignage</div><button class="modal-close" onclick="closeModal('testiModal')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="testi-idx">
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nom *</label><input class="form-control" id="testi-name"></div>
+        <div class="form-group"><label class="form-label">Note (1-5)</label><input class="form-control" type="number" id="testi-rating" min="1" max="5" value="5"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Commentaire *</label><textarea class="form-control" id="testi-text" style="min-height:90px;"></textarea></div>
+      <div class="form-group"><label class="form-label">Photo</label><div id="testi-img-widget"></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn-cancel" onclick="closeModal('testiModal')">Annuler</button><button class="btn-save" onclick="saveTestimonial()">💾 Sauvegarder</button></div>
+  </div>
+</div>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></div>
+    <div class="confirm-title">Confirmer la suppression</div>
+    <div class="confirm-text" id="confirmText">Êtes-vous sûr ? Cette action est irréversible.</div>
+    <div class="confirm-btns"><button class="btn-confirm-cancel" onclick="closeConfirm()">Annuler</button><button class="btn-confirm-del" onclick="execDelete()">Supprimer</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Sauvegardé !</div>
+
+<script>
+/* ============================
+   AUTH
+   ============================ */
+const CREDS_KEY = 'gn_admin_creds';
+function getCreds(){ try{ return JSON.parse(localStorage.getItem(CREDS_KEY))||{user:'admin',pass:'greennest2026'}; }catch(e){ return {user:'admin',pass:'greennest2026'}; } }
+
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const c = getCreds();
+  if(u === c.user && p === c.pass){
+    sessionStorage.setItem('gn_auth','1');
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    initDashboard();
+  } else {
+    const el = document.getElementById('loginError');
+    el.style.display = 'block';
+    setTimeout(()=> el.style.display='none', 3000);
+  }
+}
+
+function doLogout(){
+  sessionStorage.removeItem('gn_auth');
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function changePassword(){
+  const np = document.getElementById('st-newpass').value;
+  const np2 = document.getElementById('st-newpass2').value;
+  if(!np){ showToast('❌ Saisissez un nouveau mot de passe'); return; }
+  if(np !== np2){ showToast('❌ Les mots de passe ne correspondent pas'); return; }
+  const c = getCreds(); c.pass = np;
+  localStorage.setItem(CREDS_KEY, JSON.stringify(c));
+  document.getElementById('st-newpass').value = '';
+  document.getElementById('st-newpass2').value = '';
+  showToast('🔐 Mot de passe modifié !');
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  if(sessionStorage.getItem('gn_auth') === '1'){
+    document.getElementById('loginPage').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    initDashboard();
+  }
+});
+
+/* ============================
+   DATA
+   ============================ */
+const KEY = { products:'gn_products', categories:'gn_categories', blog:'gn_blog', team:'gn_team', testimonials:'gn_testimonials', hero:'gn_hero', contact:'gn_contact', settings:'gn_settings' };
+function load(k, def){ try{ return JSON.parse(localStorage.getItem(k)) || def; }catch(e){ return def; } }
+function save(k, d){ localStorage.setItem(k, JSON.stringify(d)); }
+
+const DEF = {
+  products:[
+    {id:1,name:'Philodendron',categorie:'tropical',lumiere:'faible',soin:'debutant',price:24.99,old:34,img:'https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Bestseller',label:'Tropical · Faible luminosité'},
+    {id:2,name:'Monstera Deliciosa',categorie:'tropical',lumiere:'moyenne',soin:'debutant',price:19.99,img:'https://images.pexels.com/photos/5695171/pexels-photo-5695171.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Tropical · Luminosité moyenne'},
+    {id:3,name:'Ficus Lyrata',categorie:'tropical',lumiere:'forte',soin:'intermediaire',price:44.99,img:'https://images.pexels.com/photos/6896167/pexels-photo-6896167.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Populaire',label:'Tropical · Forte luminosité'},
+    {id:4,name:'Plante ZZ',categorie:'tropical',lumiere:'faible',soin:'debutant',price:29.99,old:38,img:'https://images.pexels.com/photos/4503273/pexels-photo-4503273.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Tropical · Très facile'},
+    {id:5,name:'Caoutchouc',categorie:'tropical',lumiere:'moyenne',soin:'debutant',price:36.99,old:45,img:'https://images.pexels.com/photos/1002703/pexels-photo-1002703.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Tropical · Feuillage audacieux'},
+    {id:6,name:'Pothos Doré',categorie:'tropical',lumiere:'faible',soin:'debutant',price:11.99,img:'https://images.pexels.com/photos/2263986/pexels-photo-2263986.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Tropical · Très facile'},
+    {id:7,name:'Palmier Areca',categorie:'tropical',lumiere:'forte',soin:'intermediaire',price:52.99,img:'https://images.pexels.com/photos/6913059/pexels-photo-6913059.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Tropical · Forte luminosité'},
+    {id:8,name:'Calathea Orbifolia',categorie:'tropical',lumiere:'faible',soin:'expert',price:34.99,old:42,img:'https://images.pexels.com/photos/4751969/pexels-photo-4751969.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Tropical · Faible luminosité'},
+    {id:9,name:'Aloe Vera',categorie:'succulente',lumiere:'forte',soin:'debutant',price:12.99,img:'https://images.pexels.com/photos/4505161/pexels-photo-4505161.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Succulente · Très facile'},
+    {id:10,name:'Mix Cactus',categorie:'succulente',lumiere:'forte',soin:'debutant',price:9.99,img:'https://images.pexels.com/photos/1407305/pexels-photo-1407305.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Cactus · Soin minimal'},
+    {id:11,name:'Echeveria Rosette',categorie:'succulente',lumiere:'forte',soin:'debutant',price:8.99,img:'https://images.pexels.com/photos/1581905/pexels-photo-1581905.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Succulente · Très facile'},
+    {id:12,name:'Haworthia',categorie:'succulente',lumiere:'faible',soin:'debutant',price:14.99,img:'https://images.pexels.com/photos/4750271/pexels-photo-4750271.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Succulente · Faible luminosité'},
+    {id:13,name:'Cactus Cereus',categorie:'succulente',lumiere:'forte',soin:'debutant',price:18.99,old:24,img:'https://images.pexels.com/photos/1647988/pexels-photo-1647988.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Bestseller',label:'Cactus · Soin minimal'},
+    {id:14,name:'Lithops',categorie:'succulente',lumiere:'forte',soin:'intermediaire',price:11.99,img:'https://images.pexels.com/photos/4505416/pexels-photo-4505416.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Rare',label:'Succulente · Plante caillou'},
+    {id:15,name:'Sempervivum',categorie:'succulente',lumiere:'forte',soin:'debutant',price:7.99,img:'https://images.pexels.com/photos/4750185/pexels-photo-4750185.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Succulente · Résistante au gel'},
+    {id:16,name:'Agave Bleue',categorie:'succulente',lumiere:'forte',soin:'debutant',price:22.99,img:'https://images.pexels.com/photos/1440727/pexels-photo-1440727.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Agave · Grande taille'},
+    {id:17,name:'Orchidée Phalaenopsis',categorie:'fleurie',lumiere:'forte',soin:'intermediaire',price:38.99,old:48,img:'https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Bestseller',label:'Fleurie · Forte luminosité'},
+    {id:18,name:'Anthurium Rouge',categorie:'fleurie',lumiere:'moyenne',soin:'intermediaire',price:32.99,img:'https://images.pexels.com/photos/7663976/pexels-photo-7663976.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Fleurie · Luminosité moyenne'},
+    {id:19,name:'Broméliacée',categorie:'fleurie',lumiere:'moyenne',soin:'debutant',price:27.99,img:'https://images.pexels.com/photos/4751972/pexels-photo-4751972.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Fleurie · Colorée'},
+    {id:20,name:'Spath de Paix',categorie:'fleurie',lumiere:'faible',soin:'debutant',price:19.99,img:'https://images.pexels.com/photos/3571563/pexels-photo-3571563.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Fleurie · Faible luminosité'},
+    {id:21,name:'Bégonia Rex',categorie:'fleurie',lumiere:'moyenne',soin:'intermediaire',price:16.99,old:22,img:'https://images.pexels.com/photos/5468027/pexels-photo-5468027.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Fleurie · Feuillage décoratif'},
+    {id:22,name:'Cyclamen',categorie:'fleurie',lumiere:'forte',soin:'intermediaire',price:14.99,img:'https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Saison',label:'Fleurie · Printemps'},
+    {id:23,name:'Flamant Rose',categorie:'fleurie',lumiere:'moyenne',soin:'intermediaire',price:29.99,old:36,img:'https://images.pexels.com/photos/7663976/pexels-photo-7663976.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Fleurie · Longue floraison'},
+    {id:24,name:'Jasmin Parfumé',categorie:'fleurie',lumiere:'forte',soin:'expert',price:24.99,img:'https://images.pexels.com/photos/4751972/pexels-photo-4751972.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Parfumée',label:'Fleurie · Très parfumée'},
+    {id:25,name:'Sansevieria',categorie:'purificatrice',lumiere:'faible',soin:'debutant',price:22.99,img:'https://images.pexels.com/photos/2123482/pexels-photo-2123482.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Purificatrice · Très facile'},
+    {id:26,name:'Chlorophytum',categorie:'purificatrice',lumiere:'moyenne',soin:'debutant',price:13.99,img:'https://images.pexels.com/photos/4751978/pexels-photo-4751978.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Bestseller',label:'Purificatrice · Pet Friendly'},
+    {id:27,name:'Dracaena Marginata',categorie:'purificatrice',lumiere:'faible',soin:'debutant',price:31.99,old:39,img:'https://images.pexels.com/photos/6913076/pexels-photo-6913076.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Purificatrice · Faible luminosité'},
+    {id:28,name:'Ficus Benjamin',categorie:'purificatrice',lumiere:'forte',soin:'intermediaire',price:28.99,img:'https://images.pexels.com/photos/1005058/pexels-photo-1005058.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Nouveau',label:'Purificatrice · Forte luminosité'},
+    {id:29,name:'Lierre Grimpant',categorie:'purificatrice',lumiere:'faible',soin:'debutant',price:10.99,img:'https://images.pexels.com/photos/3097770/pexels-photo-3097770.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Purificatrice · Retombante'},
+    {id:30,name:'Arbre de Bambou',categorie:'purificatrice',lumiere:'faible',soin:'debutant',price:39.99,old:48,img:'https://images.pexels.com/photos/4503273/pexels-photo-4503273.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Populaire',label:'Purificatrice · Grand format'},
+    {id:31,name:'Boston Fern',categorie:'purificatrice',lumiere:'moyenne',soin:'intermediaire',price:17.99,img:'https://images.pexels.com/photos/4751969/pexels-photo-4751969.jpeg?auto=compress&cs=tinysrgb&w=400',label:'Purificatrice · Humidité'},
+    {id:32,name:'Gerbera Daisy',categorie:'purificatrice',lumiere:'forte',soin:'intermediaire',price:15.99,img:'https://images.pexels.com/photos/7663976/pexels-photo-7663976.jpeg?auto=compress&cs=tinysrgb&w=400',badge:'Fleurie',label:'Purificatrice · Colorée'},
+  ],
+  categories:[{name:'Tropical',slug:'tropical'},{name:'Succulente',slug:'succulente'},{name:'Fleurie',slug:'fleurie'},{name:'Purificatrice',slug:'purificatrice'}],
+  blog:[
+    {title:'5 Plantes Faciles pour Débutants',tag:'Soin des Plantes',img:'https://images.pexels.com/photos/931177/pexels-photo-931177.jpeg?auto=compress&cs=tinysrgb&w=700',body:'<p>Vous débutez avec les plantes ? Ces 5 variétés sont presque impossible à tuer...</p>'},
+    {title:'Top 8 Plantes pour Pièces Sombres',tag:"Design d'Intérieur",img:'https://images.pexels.com/photos/1084199/pexels-photo-1084199.jpeg?auto=compress&cs=tinysrgb&w=700',body:"<p>Pas de fenêtre ? Ces plantes s'adaptent parfaitement...</p>"},
+    {title:'Plantes Purificatrices pour Votre Maison',tag:"Qualité de l'Air",img:'https://images.pexels.com/photos/4751978/pexels-photo-4751978.jpeg?auto=compress&cs=tinysrgb&w=700',body:'<p>Des études montrent que certaines plantes réduisent les polluants intérieurs...</p>'},
+  ],
+  team:[
+    {name:'Sophie Laurent',role:'Fondatrice & Botaniste en Chef',img:'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=300'},
+    {name:'Emma Clarke',role:'Spécialiste Soin des Plantes',img:'https://images.pexels.com/photos/1239291/pexels-photo-1239291.jpeg?auto=compress&cs=tinysrgb&w=300'},
+    {name:'Léa Moreau',role:'Directrice Développement Durable',img:'https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg?auto=compress&cs=tinysrgb&w=300'},
+    {name:'Marc Dubois',role:'Logistique & Livraison',img:'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=300'},
+  ],
+  testimonials:[
+    {name:'Amélie Renard',rating:5,text:'Ma Monstera est arrivée parfaitement emballée et en pleine santé !',img:'https://images.pexels.com/photos/774909/pexels-photo-774909.jpeg?auto=compress&cs=tinysrgb&w=100'},
+    {name:'Thomas Leblanc',rating:5,text:'Commande reçue en 2 jours. Les plantes sont magnifiques !',img:'https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=100'},
+    {name:'Clara Morin',rating:5,text:"Service client exceptionnel. C'est rare de nos jours.",img:'https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg?auto=compress&cs=tinysrgb&w=100'},
+  ],
+  hero:{title1:'Bring Nature',title2:'Indoors',subtitle:'Découvrez notre collection de plus de 1 900 variétés de plantes d\'intérieur.',cta:'Shop Now',img:'https://images.pexels.com/photos/6913059/pexels-photo-6913059.jpeg?auto=compress&cs=tinysrgb&w=1400',stat1v:'1,900+',stat1l:'Varieties',stat2v:'50K+',stat2l:'Happy Homes',stat3v:'4.9★',stat3l:'Rating'},
+  contact:{phone:'+1 (555) 234-5678',email:'hello@greennest.com',address:'42 Garden Street, Portland, OR 97201',hours1:'8h – 19h',hours2:'9h – 17h',whatsapp:'2250797855862',waMsg:'Bonjour ! Je souhaite passer une commande.',twitter:'#',instagram:'#',facebook:'#',pinterest:'#'},
+  settings:{sitename:'GreenNest',tagline:'Beautiful Indoor Plants',desc:'Votre boutique de plantes en ligne.',nlTitle:'Rejoignez la Communauté Verte',nlSub:'Recevez des conseils de soin et des offres exclusives.'}
+};
+
+/* ============================
+   NAVIGATION — UNIQUE DEFINITION
+   ============================ */
+const TITLES = {'dashboard-home':'Tableau de bord','products':'Produits / Plantes','categories':'Catégories','hero':'Hero & Bannière','blog':'Articles Blog','team':'Équipe','testimonials':'Témoignages','contact-info':'Coordonnées & Contact','settings':'Paramètres'};
+
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('section-'+id);
+  if(sec) sec.classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  const ni = document.getElementById('nav-'+id);
+  if(ni) ni.classList.add('active');
+  document.getElementById('topbarTitle').textContent = TITLES[id] || id;
+  document.getElementById('sidebar').classList.remove('open');
+  const ov=document.getElementById('sidebarOverlay'); if(ov) ov.classList.remove('show');
+  // Init image widget for hero section
+  if(id === 'hero'){
+    const h = load(KEY.hero, DEF.hero);
+    setTimeout(()=> createImgWidget('hero-img-widget', h.img||''), 30);
+  }
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+/* ============================
+   INIT
+   ============================ */
+function initDashboard(){
+  renderProducts();
+  renderCategories();
+  renderBlog();
+  renderTeam();
+  renderTestimonials();
+  loadHero();
+  loadContactInfo();
+  loadSettings();
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('stat-products').textContent = load(KEY.products, DEF.products).length;
+  document.getElementById('stat-blog').textContent = load(KEY.blog, DEF.blog).length;
+  document.getElementById('stat-team').textContent = load(KEY.team, DEF.team).length;
+  document.getElementById('stat-testimonials').textContent = load(KEY.testimonials, DEF.testimonials).length;
+}
+
+/* ============================
+   IMAGE WIDGET — UNIQUE DEFINITION
+   ============================ */
+const imgStore = {};
+
+function createImgWidget(containerId, initialUrl){
+  initialUrl = initialUrl || '';
+  const c = document.getElementById(containerId);
+  if(!c) return;
+  imgStore[containerId] = initialUrl;
+  const isData = initialUrl.startsWith('data:');
+  c.innerHTML = `
+    <div class="img-upload-tabs">
+      <button type="button" class="img-tab-btn active" onclick="switchImgTab('${containerId}','url')">🔗 URL</button>
+      <button type="button" class="img-tab-btn" onclick="switchImgTab('${containerId}','upload')">📁 Depuis l'appareil</button>
+    </div>
+    <div class="img-panel show" id="${containerId}-url-panel">
+      <input class="form-control" type="text" id="${containerId}-url-input"
+        placeholder="https://images.pexels.com/…"
+        value="${isData ? '' : initialUrl}"
+        oninput="onImgUrl('${containerId}',this.value)">
+    </div>
+    <div class="img-panel" id="${containerId}-upload-panel">
+      <div class="img-upload-zone" id="${containerId}-zone"
+        ondragover="event.preventDefault();this.classList.add('dragover')"
+        ondragleave="this.classList.remove('dragover')"
+        ondrop="onImgDrop(event,'${containerId}')">
+        <input type="file" accept="image/*" onchange="onImgFile(event,'${containerId}')">
+        <div class="img-upload-icon">🖼️</div>
+        <div class="img-upload-label"><strong>Cliquez</strong> ou glissez une image ici<br><span>JPG, PNG, WEBP — max 5 Mo</span></div>
+      </div>
+    </div>
+    <img class="img-final-preview ${initialUrl?'show':''}" id="${containerId}-preview" src="${initialUrl||''}" onerror="this.classList.remove('show')">`;
+}
+
+function switchImgTab(wid, tab){
+  document.getElementById(wid+'-url-panel').classList.toggle('show', tab==='url');
+  document.getElementById(wid+'-upload-panel').classList.toggle('show', tab==='upload');
+  document.querySelectorAll('#'+wid+' .img-tab-btn').forEach((b,i)=> b.classList.toggle('active',(tab==='url'&&i===0)||(tab==='upload'&&i===1)));
+}
+
+function onImgUrl(wid, val){
+  imgStore[wid] = val;
+  const p = document.getElementById(wid+'-preview');
+  if(val){ p.src=val; p.classList.add('show'); } else { p.classList.remove('show'); }
+}
+
+function onImgFile(event, wid){
+  const file = event.target.files[0];
+  if(!file) return;
+  if(file.size > 5*1024*1024){ showToast('❌ Image trop grande (max 5 Mo)'); return; }
+  const r = new FileReader();
+  r.onload = e => {
+    imgStore[wid] = e.target.result;
+    const p = document.getElementById(wid+'-preview');
+    p.src = e.target.result; p.classList.add('show');
+    const lbl = document.querySelector('#'+wid+'-zone .img-upload-label');
+    if(lbl) lbl.innerHTML = `<strong style="color:var(--green-mid)">✅ ${file.name}</strong>`;
+  };
+  r.readAsDataURL(file);
+}
+
+function onImgDrop(event, wid){
+  event.preventDefault();
+  const z = document.getElementById(wid+'-zone');
+  if(z) z.classList.remove('dragover');
+  const file = event.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) onImgFile({target:{files:[file]}}, wid);
+}
+
+function getImg(wid){
+  if(imgStore[wid] && imgStore[wid].startsWith('data:')) return imgStore[wid];
+  const el = document.getElementById(wid+'-url-input');
+  return el ? el.value.trim() : (imgStore[wid]||'');
+}
+
+/* ============================
+   PRODUCTS
+   ============================ */
+let editingProductId = null;
+
+function getProducts(){ return load(KEY.products, DEF.products); }
+function saveProducts(d){ save(KEY.products,d); updateStats(); }
+
+function renderProducts(filter){
+  filter = filter || '';
+  const q = filter.toLowerCase();
+  const all = getProducts();
+  const data = q ? all.filter(p=> p.name.toLowerCase().includes(q)||p.categorie.includes(q)) : all;
+  const bc = {Bestseller:'badge-green',Nouveau:'badge-blue',Populaire:'badge-orange',Rare:'badge-purple'};
+  document.getElementById('productsTable').innerHTML = data.length ? data.map(p=>`
+    <tr>
+      <td><img src="${p.img||''}" class="product-img-cell" onerror="this.src='https://via.placeholder.com/52'"></td>
+      <td><strong>${p.name}</strong></td>
+      <td><span class="cat-chip">${p.categorie}</span></td>
+      <td>${p.lumiere||'—'}</td>
+      <td>${p.soin||'—'}</td>
+      <td><strong>$${(p.price||0).toFixed(2)}</strong>${p.old?`<br><small style="color:var(--text-light);text-decoration:line-through;">$${p.old}</small>`:''}</td>
+      <td>${p.badge?`<span class="badge ${bc[p.badge]||'badge-green'}">${p.badge}</span>`:'—'}</td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="openProductModal(${p.id})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>Éditer</button>
+        <button class="btn-del" onclick="confirmDelete('product',${p.id})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Suppr.</button>
+      </div></td>
+    </tr>`).join('') : `<tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--text-light);">🌵 Aucun produit trouvé.</td></tr>`;
+}
+
+function openProductModal(id){
+  editingProductId = id || null;
+  document.getElementById('productModalTitle').textContent = id ? 'Modifier la plante' : 'Ajouter une plante';
+  let img = '';
+  if(id){
+    const p = getProducts().find(x=>x.id===id);
+    if(!p) return;
+    document.getElementById('pm-id').value = p.id;
+    document.getElementById('pm-name').value = p.name;
+    document.getElementById('pm-categorie').value = p.categorie;
+    document.getElementById('pm-lumiere').value = p.lumiere;
+    document.getElementById('pm-soin').value = p.soin;
+    document.getElementById('pm-price').value = p.price;
+    document.getElementById('pm-old').value = p.old||'';
+    document.getElementById('pm-badge').value = p.badge||'';
+    document.getElementById('pm-label').value = p.label||'';
+    img = p.img||'';
+  } else {
+    ['pm-id','pm-name','pm-label'].forEach(i=>document.getElementById(i).value='');
+    ['pm-price','pm-old'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('pm-badge').value='';
+  }
+  openModal('productModal');
+  setTimeout(()=> createImgWidget('pm-img-widget', img), 30);
+}
+
+function saveProduct(){
+  const name = document.getElementById('pm-name').value.trim();
+  const price = parseFloat(document.getElementById('pm-price').value);
+  if(!name){ showToast('❌ Le nom est requis'); return; }
+  if(isNaN(price)||price<0){ showToast('❌ Prix invalide'); return; }
+  const products = getProducts();
+  const prod = {
+    id: editingProductId || (Math.max(0,...products.map(p=>p.id))+1),
+    name, price,
+    categorie: document.getElementById('pm-categorie').value,
+    lumiere: document.getElementById('pm-lumiere').value,
+    soin: document.getElementById('pm-soin').value,
+    old: parseFloat(document.getElementById('pm-old').value)||undefined,
+    badge: document.getElementById('pm-badge').value||undefined,
+    label: document.getElementById('pm-label').value||'',
+    img: getImg('pm-img-widget'),
+  };
+  if(!prod.old) delete prod.old;
+  if(!prod.badge) delete prod.badge;
+  if(editingProductId){ products[products.findIndex(p=>p.id===editingProductId)] = prod; }
+  else { products.push(prod); }
+  saveProducts(products);
+  closeModal('productModal');
+  renderProducts();
+  showToast(editingProductId ? '✅ Plante modifiée !' : '✅ Plante ajoutée !');
+}
+
+/* ============================
+   CATEGORIES
+   ============================ */
+let editingCatIdx = null;
+function getCategories(){ return load(KEY.categories, DEF.categories); }
+function saveCategories(d){ save(KEY.categories,d); }
+
+function renderCategories(){
+  const cats = getCategories();
+  const prods = getProducts();
+  document.getElementById('categoriesTable').innerHTML = cats.map((c,i)=>`
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td><code style="background:#f4f7f5;padding:.15rem .5rem;border-radius:5px;font-size:.8rem;">${c.slug}</code></td>
+      <td>${prods.filter(p=>p.categorie===c.slug).length} plante(s)</td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="openCatModal(${i})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>Éditer</button>
+        <button class="btn-del" onclick="confirmDelete('cat',${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Suppr.</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openCatModal(idx){
+  editingCatIdx = (idx !== null && idx !== undefined) ? idx : null;
+  document.getElementById('catModalTitle').textContent = editingCatIdx !== null ? 'Modifier catégorie' : 'Ajouter une catégorie';
+  if(editingCatIdx !== null){
+    const c = getCategories()[editingCatIdx];
+    document.getElementById('cm-name').value = c.name;
+    document.getElementById('cm-slug').value = c.slug;
+  } else {
+    document.getElementById('cm-name').value = '';
+    document.getElementById('cm-slug').value = '';
+  }
+  openModal('catModal');
+}
+
+function saveCat(){
+  const name = document.getElementById('cm-name').value.trim();
+  const slug = document.getElementById('cm-slug').value.trim().toLowerCase().replace(/\s+/g,'-');
+  if(!name||!slug){ showToast('❌ Nom et slug requis'); return; }
+  const cats = getCategories();
+  if(editingCatIdx !== null) cats[editingCatIdx] = {name,slug};
+  else cats.push({name,slug});
+  saveCategories(cats);
+  closeModal('catModal');
+  renderCategories();
+  showToast('✅ Catégorie sauvegardée !');
+}
+
+/* ============================
+   BLOG
+   ============================ */
+let editingBlogIdx = null;
+function getBlog(){ return load(KEY.blog, DEF.blog); }
+function saveBlogData(d){ save(KEY.blog,d); updateStats(); }
+
+function renderBlog(){
+  const arts = getBlog();
+  document.getElementById('blogTable').innerHTML = arts.map((a,i)=>`
+    <tr>
+      <td><img src="${a.img||''}" class="product-img-cell" onerror="this.src='https://via.placeholder.com/52'"></td>
+      <td><strong>${a.title}</strong></td>
+      <td><span class="badge badge-blue">${a.tag||'—'}</span></td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="openBlogModal(${i})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>Éditer</button>
+        <button class="btn-del" onclick="confirmDelete('blog',${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Suppr.</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openBlogModal(idx){
+  editingBlogIdx = (idx !== null && idx !== undefined) ? idx : null;
+  document.getElementById('blogModalTitle').textContent = editingBlogIdx !== null ? 'Modifier article' : 'Nouvel article';
+  let img = '';
+  if(editingBlogIdx !== null){
+    const a = getBlog()[editingBlogIdx];
+    document.getElementById('bm-title').value = a.title;
+    document.getElementById('bm-tag').value = a.tag||'';
+    document.getElementById('bm-body').value = a.body||'';
+    img = a.img||'';
+  } else {
+    ['bm-title','bm-tag','bm-body'].forEach(i=> document.getElementById(i).value='');
+  }
+  openModal('blogModal');
+  setTimeout(()=> createImgWidget('bm-img-widget', img), 30);
+}
+
+function saveBlog(){
+  const title = document.getElementById('bm-title').value.trim();
+  if(!title){ showToast('❌ Le titre est requis'); return; }
+  const arts = getBlog();
+  const obj = {title, tag:document.getElementById('bm-tag').value, img:getImg('bm-img-widget'), body:document.getElementById('bm-body').value};
+  if(editingBlogIdx !== null) arts[editingBlogIdx] = obj; else arts.push(obj);
+  saveBlogData(arts);
+  closeModal('blogModal');
+  renderBlog();
+  showToast(editingBlogIdx !== null ? '✅ Article modifié !' : '✅ Article ajouté !');
+}
+
+/* ============================
+   TEAM
+   ============================ */
+let editingTeamIdx = null;
+function getTeam(){ return load(KEY.team, DEF.team); }
+function saveTeamData(d){ save(KEY.team,d); updateStats(); }
+
+function renderTeam(){
+  const members = getTeam();
+  document.getElementById('teamTable').innerHTML = members.map((m,i)=>`
+    <tr>
+      <td><img src="${m.img||''}" class="product-img-cell" style="border-radius:50%;" onerror="this.src='https://via.placeholder.com/52'"></td>
+      <td><strong>${m.name}</strong></td>
+      <td style="color:var(--text-mid);font-size:.82rem;">${m.role}</td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="openTeamModal(${i})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>Éditer</button>
+        <button class="btn-del" onclick="confirmDelete('team',${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Suppr.</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openTeamModal(idx){
+  editingTeamIdx = (idx !== null && idx !== undefined) ? idx : null;
+  document.getElementById('teamModalTitle').textContent = editingTeamIdx !== null ? 'Modifier membre' : 'Ajouter un membre';
+  let img = '';
+  if(editingTeamIdx !== null){
+    const m = getTeam()[editingTeamIdx];
+    document.getElementById('tm-name').value = m.name;
+    document.getElementById('tm-role').value = m.role;
+    img = m.img||'';
+  } else {
+    document.getElementById('tm-name').value = '';
+    document.getElementById('tm-role').value = '';
+  }
+  openModal('teamModal');
+  setTimeout(()=> createImgWidget('tm-img-widget', img), 30);
+}
+
+function saveTeam(){
+  const name = document.getElementById('tm-name').value.trim();
+  const role = document.getElementById('tm-role').value.trim();
+  if(!name||!role){ showToast('❌ Nom et poste requis'); return; }
+  const members = getTeam();
+  const obj = {name, role, img: getImg('tm-img-widget')};
+  if(editingTeamIdx !== null) members[editingTeamIdx] = obj; else members.push(obj);
+  saveTeamData(members);
+  closeModal('teamModal');
+  renderTeam();
+  showToast(editingTeamIdx !== null ? '✅ Membre modifié !' : '✅ Membre ajouté !');
+}
+
+/* ============================
+   TESTIMONIALS
+   ============================ */
+let editingTestiIdx = null;
+function getTestis(){ return load(KEY.testimonials, DEF.testimonials); }
+function saveTestisData(d){ save(KEY.testimonials,d); updateStats(); }
+
+function renderTestimonials(){
+  const testis = getTestis();
+  document.getElementById('testiTable').innerHTML = testis.map((t,i)=>`
+    <tr>
+      <td><img src="${t.img||''}" class="product-img-cell" style="border-radius:50%;" onerror="this.src='https://via.placeholder.com/52'"></td>
+      <td><strong>${t.name}</strong></td>
+      <td>${'⭐'.repeat(Math.min(5,parseInt(t.rating)||5))}</td>
+      <td style="max-width:200px;font-size:.82rem;color:var(--text-mid);">${(t.text||'').substring(0,70)}…</td>
+      <td><div class="action-btns">
+        <button class="btn-edit" onclick="openTestiModal(${i})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5l3 3L12 15l-4 1 1-4z"/></svg>Éditer</button>
+        <button class="btn-del" onclick="confirmDelete('testi',${i})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>Suppr.</button>
+      </div></td>
+    </tr>`).join('');
+}
+
+function openTestiModal(idx){
+  editingTestiIdx = (idx !== null && idx !== undefined) ? idx : null;
+  document.getElementById('testiModalTitle').textContent = editingTestiIdx !== null ? 'Modifier témoignage' : 'Ajouter un témoignage';
+  let img = '';
+  if(editingTestiIdx !== null){
+    const t = getTestis()[editingTestiIdx];
+    document.getElementById('testi-name').value = t.name;
+    document.getElementById('testi-rating').value = t.rating||5;
+    document.getElementById('testi-text').value = t.text||'';
+    img = t.img||'';
+  } else {
+    ['testi-name','testi-text'].forEach(i=> document.getElementById(i).value='');
+    document.getElementById('testi-rating').value = 5;
+  }
+  openModal('testiModal');
+  setTimeout(()=> createImgWidget('testi-img-widget', img), 30);
+}
+
+function saveTestimonial(){
+  const name = document.getElementById('testi-name').value.trim();
+  const text = document.getElementById('testi-text').value.trim();
+  if(!name||!text){ showToast('❌ Nom et commentaire requis'); return; }
+  const testis = getTestis();
+  const obj = {name, rating:parseInt(document.getElementById('testi-rating').value)||5, text, img:getImg('testi-img-widget')};
+  if(editingTestiIdx !== null) testis[editingTestiIdx] = obj; else testis.push(obj);
+  saveTestisData(testis);
+  closeModal('testiModal');
+  renderTestimonials();
+  showToast(editingTestiIdx !== null ? '✅ Témoignage modifié !' : '✅ Témoignage ajouté !');
+}
+
+/* ============================
+   HERO
+   ============================ */
+function loadHero(){
+  const h = load(KEY.hero, DEF.hero);
+  document.getElementById('heroTitle1').value = h.title1||'';
+  document.getElementById('heroTitle2').value = h.title2||'';
+  document.getElementById('heroSubtitle').value = h.subtitle||'';
+  document.getElementById('heroCTA').value = h.cta||'';
+  document.getElementById('heroStat1Val').value = h.stat1v||'';
+  document.getElementById('heroStat1Lbl').value = h.stat1l||'';
+  document.getElementById('heroStat2Val').value = h.stat2v||'';
+  document.getElementById('heroStat2Lbl').value = h.stat2l||'';
+  document.getElementById('heroStat3Val').value = h.stat3v||'';
+  document.getElementById('heroStat3Lbl').value = h.stat3l||'';
+}
+
+function saveHero(){
+  save(KEY.hero, {
+    title1:document.getElementById('heroTitle1').value,
+    title2:document.getElementById('heroTitle2').value,
+    subtitle:document.getElementById('heroSubtitle').value,
+    cta:document.getElementById('heroCTA').value,
+    img:getImg('hero-img-widget'),
+    stat1v:document.getElementById('heroStat1Val').value,
+    stat1l:document.getElementById('heroStat1Lbl').value,
+    stat2v:document.getElementById('heroStat2Val').value,
+    stat2l:document.getElementById('heroStat2Lbl').value,
+    stat3v:document.getElementById('heroStat3Val').value,
+    stat3l:document.getElementById('heroStat3Lbl').value,
+  });
+  showToast('✅ Hero sauvegardé !');
+}
+
+/* ============================
+   CONTACT INFO
+   ============================ */
+function loadContactInfo(){
+  const c = load(KEY.contact, DEF.contact);
+  document.getElementById('ci-phone').value = c.phone||'';
+  document.getElementById('ci-email').value = c.email||'';
+  document.getElementById('ci-address').value = c.address||'';
+  document.getElementById('ci-hours1').value = c.hours1||'';
+  document.getElementById('ci-hours2').value = c.hours2||'';
+  document.getElementById('ci-whatsapp').value = c.whatsapp||'';
+  document.getElementById('ci-wa-msg').value = c.waMsg||'';
+  document.getElementById('ci-twitter').value = c.twitter||'';
+  document.getElementById('ci-instagram').value = c.instagram||'';
+  document.getElementById('ci-facebook').value = c.facebook||'';
+  document.getElementById('ci-pinterest').value = c.pinterest||'';
+}
+
+function saveContactInfo(){
+  save(KEY.contact, {
+    phone:document.getElementById('ci-phone').value,
+    email:document.getElementById('ci-email').value,
+    address:document.getElementById('ci-address').value,
+    hours1:document.getElementById('ci-hours1').value,
+    hours2:document.getElementById('ci-hours2').value,
+    whatsapp:document.getElementById('ci-whatsapp').value,
+    waMsg:document.getElementById('ci-wa-msg').value,
+    twitter:document.getElementById('ci-twitter').value,
+    instagram:document.getElementById('ci-instagram').value,
+    facebook:document.getElementById('ci-facebook').value,
+    pinterest:document.getElementById('ci-pinterest').value,
+  });
+  showToast('✅ Coordonnées sauvegardées !');
+}
+
+/* ============================
+   SETTINGS
+   ============================ */
+function loadSettings(){
+  const s = load(KEY.settings, DEF.settings);
+  document.getElementById('st-sitename').value = s.sitename||'GreenNest';
+  document.getElementById('st-tagline').value = s.tagline||'';
+  document.getElementById('st-desc').value = s.desc||'';
+  document.getElementById('st-nl-title').value = s.nlTitle||'';
+  document.getElementById('st-nl-sub').value = s.nlSub||'';
+}
+
+function saveSettings(){
+  save(KEY.settings, {
+    sitename:document.getElementById('st-sitename').value,
+    tagline:document.getElementById('st-tagline').value,
+    desc:document.getElementById('st-desc').value,
+    nlTitle:document.getElementById('st-nl-title').value,
+    nlSub:document.getElementById('st-nl-sub').value,
+  });
+  showToast('✅ Paramètres sauvegardés !');
+}
+
+/* ============================
+   EXPORT / RESET
+   ============================ */
+function exportData(){
+  const data = {
+    products:getProducts(), categories:getCategories(), blog:getBlog(),
+    team:getTeam(), testimonials:getTestis(),
+    hero:load(KEY.hero,DEF.hero), contact:load(KEY.contact,DEF.contact), settings:load(KEY.settings,DEF.settings)
+  };
+  const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'greennest-data-'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();
+  showToast('📥 Données exportées !');
+}
+
+function resetAllData(){
+  if(!confirm('⚠️ Êtes-vous sûr ? Toutes les données seront réinitialisées.')) return;
+  Object.values(KEY).forEach(k=> localStorage.removeItem(k));
+  initDashboard();
+  showToast('🔄 Données réinitialisées !');
+}
+
+/* ============================
+   DELETE CONFIRM
+   ============================ */
+let pendingDelete = {type:null,id:null};
+
+function confirmDelete(type, id){
+  pendingDelete = {type, id};
+  const labels = {product:'cette plante',cat:'cette catégorie',blog:'cet article',team:'ce membre',testi:'ce témoignage'};
+  document.getElementById('confirmText').textContent = `Supprimer ${labels[type]||'cet élément'} ? Action irréversible.`;
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.remove('open');
+  pendingDelete = {type:null, id:null};
+}
+
+function execDelete(){
+  const {type, id} = pendingDelete;
+  if(type==='product'){ const d=getProducts().filter(p=>p.id!==id); saveProducts(d); renderProducts(); }
+  else if(type==='cat'){ const d=getCategories(); d.splice(id,1); saveCategories(d); renderCategories(); }
+  else if(type==='blog'){ const d=getBlog(); d.splice(id,1); saveBlogData(d); renderBlog(); }
+  else if(type==='team'){ const d=getTeam(); d.splice(id,1); saveTeamData(d); renderTeam(); }
+  else if(type==='testi'){ const d=getTestis(); d.splice(id,1); saveTestisData(d); renderTestimonials(); }
+  closeConfirm();
+  showToast('🗑️ Élément supprimé.');
+}
+
+/* ============================
+   MODAL HELPERS
+   ============================ */
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+/* ============================
+   TOAST
+   ============================ */
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 2800);
+}
+
+/* ============================
+   KEYBOARD
+   ============================ */
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-overlay.open').forEach(m=> m.classList.remove('open'));
+    closeConfirm();
+  }
+});
+</script>
+</body>
+</html>
